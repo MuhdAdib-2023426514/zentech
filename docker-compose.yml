@@ -1,0 +1,19 @@
+services:
+  lead-router:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-local-dev}
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/lead_router.db
+      FAQ_PATH: /app/data/faq.json
+    volumes:
+      - lead_router_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  lead_router_data:

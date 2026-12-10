@@ -1,0 +1,48 @@
+{
+  "business_name": "CityRide Guided Tours & E-Bike Delivery",
+  "business_summary": "Guided city e-bike tours and on-demand e-bike delivery serving Central Metro and Waterfront.",
+  "entries": [
+    {
+      "id": "faq_hours",
+      "topic": "Opening Hours",
+      "question": "What are your opening hours? Are you open on Saturdays or Sundays?",
+      "answer": "We are open Monday through Saturday from 8:00 AM to 6:00 PM, and Sunday from 9:00 AM to 4:00 PM. We are closed on major public holidays."
+    },
+    {
+      "id": "faq_pricing",
+      "topic": "Published Pricing",
+      "question": "How much do guided tours and e-bike rentals cost?",
+      "answer": "Our published rates are: Guided City Tour (2 hours) is $45 per person, Half-Day E-Bike Rental (4 hours) is $35 per bike, and Full-Day E-Bike Rental (8 hours) is $65 per bike."
+    },
+    {
+      "id": "faq_service_area",
+      "topic": "General Service Area",
+      "question": "What areas do you serve for e-bike delivery?",
+      "answer": "We currently offer e-bike delivery across the Central Metro and Waterfront districts. Individual postcode eligibility is confirmed directly by our team."
+    },
+    {
+      "id": "faq_inclusions",
+      "topic": "Inclusions & Rider Requirements",
+      "question": "What is included with a tour or rental, and is there an age requirement?",
+      "answer": "Every tour and e-bike rental includes a helmet, heavy-duty bike lock, and a brief safety orientation. Riders must be at least 16 years old."
+    },
+    {
+      "id": "faq_location",
+      "topic": "Tour Departure Location",
+      "question": "Where do guided tours start?",
+      "answer": "All guided tours depart from our Harbor Plaza Hub at 120 Waterfront Ave, right next to Metro Station Exit B."
+    },
+    {
+      "id": "faq_cancellation",
+      "topic": "Cancellation Policy",
+      "question": "What is your cancellation or rescheduling policy?",
+      "answer": "We offer free cancellation or rescheduling up to 24 hours before your scheduled ride."
+    }
+  ],
+  "not_covered_escalate_to_sales": [
+    "Checking live availability or confirming a booking",
+    "Group discounts or custom quotes (e.g., groups of 10 or more, corporate events)",
+    "Confirming delivery coverage for a specific postcode or address outside Central Metro & Waterfront",
+    "Requests to speak with a human representative or request a phone call"
+  ]
+}

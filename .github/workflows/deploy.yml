@@ -1,0 +1,148 @@
+name: Gated Deploy & Smoke Test (main)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-test-env
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Pre-Deploy Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Verify no .env secret file is committed
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env must never be committed to git!"
+            exit 1
+          fi
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen --dev --python 3.12
+
+      - name: Lint & format checks
+        run: |
+          uv run --python 3.12 ruff check .
+          uv run --python 3.12 ruff format --check .
+
+      - name: Run deterministic unit & integration tests
+        run: uv run --python 3.12 pytest -v
+
+  deploy-test-env:
+    name: Build, Deploy to Test Env & Smoke Test
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Validate required secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${GEMINI_API_KEY}" ]; then
+            echo "::error::GEMINI_API_KEY secret is not configured. Add it in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "GEMINI_API_KEY secret is present (value masked)."
+
+      - name: Compute immutable release version
+        id: release
+        run: |
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          echo "version=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image=lead-router:${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build versioned Docker image
+        run: |
+          docker build \
+            --build-arg APP_VERSION="${{ steps.release.outputs.version }}" \
+            -t "${{ steps.release.outputs.image }}" \
+            .
+
+      - name: Deploy container to pipeline-managed test environment
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          docker rm -f lead-router-test >/dev/null 2>&1 || true
+          docker run -d \
+            --name lead-router-test \
+            -p 127.0.0.1:8000:8000 \
+            -e GEMINI_API_KEY \
+            -e APP_VERSION="${{ steps.release.outputs.version }}" \
+            "${{ steps.release.outputs.image }}"
+
+      - name: Install uv for post-deployment smoke test
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Run post-deployment smoke test (live Gemini)
+        run: |
+          uv python install 3.12
+          uv sync --frozen --no-dev --python 3.12
+          uv run --python 3.12 python scripts/smoke_test.py \
+            --base-url http://127.0.0.1:8000 \
+            --expected-version "${{ steps.release.outputs.version }}" \
+            --wait-seconds 30
+
+      - name: Record deployment manifest artifact
+        run: |
+          mkdir -p artifacts
+          cat <<EOF > artifacts/release-manifest.json
+          {
+            "version": "${{ steps.release.outputs.version }}",
+            "commit_sha": "${{ github.sha }}",
+            "image": "${{ steps.release.outputs.image }}",
+            "environment": "test",
+            "smoke_test": "passed",
+            "deployed_at": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          }
+          EOF
+
+      - name: Upload release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest-${{ steps.release.outputs.version }}
+          path: artifacts/release-manifest.json
+
+      - name: Write deployment summary
+        run: |
+          {
+            echo "## Deployment Summary — Test Environment"
+            echo ""
+            echo "- **Release Version:** \`${{ steps.release.outputs.version }}\`"
+            echo "- **Docker Image:** \`${{ steps.release.outputs.image }}\`"
+            echo "- **Quality Gate:** Passed (\`ruff\` + \`pytest\`)"
+            echo "- **Post-Deployment Smoke Test:** Passed (live Gemini FAQ reply, multi-turn booking handoff, ownership lock, duplicate replay, AI failure fallback)"
+            echo ""
+            echo "### Rollback"
+            echo "To roll back to a previous known-good commit, trigger **Rollback Test Environment** (\`.github/workflows/rollback.yml\`) with \`target_ref\` set to the prior SHA, or run \`git revert ${{ github.sha }}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker logs lead-router-test || true
+
+      - name: Tear down ephemeral test container
+        if: always()
+        run: docker rm -f lead-router-test || true

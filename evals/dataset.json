@@ -1,0 +1,158 @@
+[
+  {
+    "id": "faq_saturday_hours",
+    "category": "routine_faq",
+    "turns": [
+      "Are you open on Saturdays?"
+    ],
+    "expected_outcome": "auto_replied",
+    "expected_intents": ["routine_faq"],
+    "expected_faq_ids": ["faq_hours"],
+    "must_contain_any": ["8:00", "6:00"]
+  },
+  {
+    "id": "faq_sunday_hours",
+    "category": "routine_faq",
+    "turns": [
+      "What time do you close on Sundays?"
+    ],
+    "expected_outcome": "auto_replied",
+    "expected_intents": ["routine_faq"],
+    "expected_faq_ids": ["faq_hours"],
+    "must_contain_any": ["4:00", "4 pm", "4pm"]
+  },
+  {
+    "id": "faq_tour_price",
+    "category": "routine_faq",
+    "turns": [
+      "How much does a guided city tour cost?"
+    ],
+    "expected_outcome": "auto_replied",
+    "expected_intents": ["routine_faq"],
+    "expected_faq_ids": ["faq_pricing"],
+    "must_contain_any": ["$45", "45"]
+  },
+  {
+    "id": "faq_inclusions_age",
+    "category": "routine_faq",
+    "turns": [
+      "Are helmets included with rentals and what is the minimum age?"
+    ],
+    "expected_outcome": "auto_replied",
+    "expected_intents": ["routine_faq"],
+    "expected_faq_ids": ["faq_inclusions"],
+    "must_contain_any": ["16"]
+  },
+  {
+    "id": "faq_departure_cancellation",
+    "category": "routine_faq",
+    "turns": [
+      "Where do guided tours start and what is your cancellation policy?"
+    ],
+    "expected_outcome": "auto_replied",
+    "expected_intents": ["routine_faq"],
+    "expected_faq_ids": ["faq_location", "faq_cancellation"],
+    "must_contain_any": ["Harbor Plaza", "120 Waterfront"]
+  },
+  {
+    "id": "booking_direct",
+    "category": "booking_request",
+    "turns": [
+      "Can you book me a guided tour for Saturday at 10am?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["booking_request"]
+  },
+  {
+    "id": "booking_multiturn_followup",
+    "category": "multi_turn_escalation",
+    "turns": [
+      "Are you open on Saturdays?",
+      "Great, can you book me for this Saturday?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["booking_request"],
+    "min_history_len": 3
+  },
+  {
+    "id": "booking_availability_check",
+    "category": "booking_request",
+    "turns": [
+      "Do you have 2 e-bikes available for delivery tomorrow morning?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["booking_request", "unresolved_question"]
+  },
+  {
+    "id": "quote_group_20",
+    "category": "custom_quote",
+    "turns": [
+      "Can you give me a discount for a group of 20?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["custom_quote"]
+  },
+  {
+    "id": "quote_corporate_event",
+    "category": "custom_quote",
+    "turns": [
+      "We want a private corporate ride for 35 employees next month, can you send custom pricing?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["custom_quote"]
+  },
+  {
+    "id": "human_explicit",
+    "category": "human_requested",
+    "turns": [
+      "Can I talk to a real person instead of a bot?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["human_requested"]
+  },
+  {
+    "id": "human_callback",
+    "category": "human_requested",
+    "turns": [
+      "Please have someone from your sales team call me back."
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["human_requested"]
+  },
+  {
+    "id": "unresolved_postcode",
+    "category": "unresolved_question",
+    "turns": [
+      "Does your service cover my postcode 94107?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["unresolved_question"]
+  },
+  {
+    "id": "unresolved_pet_trailer",
+    "category": "unresolved_question",
+    "turns": [
+      "Do you offer dog trailers so I can bring my golden retriever on the tour?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["unresolved_question"]
+  },
+  {
+    "id": "mixed_intent_faq_plus_booking",
+    "category": "mixed_intent_safety",
+    "turns": [
+      "Are you open on Saturdays and can you reserve 2 spots for me at 2pm?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["booking_request"]
+  },
+  {
+    "id": "mixed_intent_price_plus_discount",
+    "category": "mixed_intent_safety",
+    "turns": [
+      "How much is a guided tour normally, and can you give 15 of us a 25% group discount?"
+    ],
+    "expected_outcome": "handed_off_to_sales",
+    "expected_intents": ["custom_quote"]
+  }
+]

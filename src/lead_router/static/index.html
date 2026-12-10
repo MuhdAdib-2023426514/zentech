@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CityRide — Ad Lead Replies &amp; Sales Handoffs Demo</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .pill.green { background: var(--green-bg); border-color: var(--green); color: #6ee7b7; }
+    .pill.amber { background: var(--amber-bg); border-color: var(--amber); color: #fcd34d; }
+    .pill.red { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+    .pill.purple { background: var(--purple-bg); border-color: var(--purple); color: #ddd6fe; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #273449; border-color: #475569; }
+    button.primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.danger {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.small { padding: 4px 9px; font-size: 0.75rem; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label.active {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 340px 1fr 410px;
+      gap: 16px;
+      padding: 16px 20px;
+      min-height: calc(100vh - 68px);
+    }
+
+    @media (max-width: 1200px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.45);
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+    }
+
+    .panel-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-btn strong { font-size: 0.81rem; color: var(--accent); }
+    .preset-btn span { color: var(--muted); font-size: 0.74rem; }
+
+    .result-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.79rem;
+    }
+    .result-box pre {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .conv-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .conv-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conv-chip.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+    }
+    .msg.lead {
+      align-self: flex-start;
+      background: var(--surface-2);
+    }
+    .msg.bot {
+      align-self: flex-end;
+      background: rgba(2, 132, 199, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .msg-meta {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+    .tab-btn.active {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.81rem;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .field-label {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .history-list {
+      margin: 4px 0 0;
+      padding-left: 16px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 24px 10px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>CityRide — Ad Lead Replies &amp; Sales Handoffs</h1>
+      <span id="metaLine">Loading service status...</span>
+    </div>
+    <div class="header-controls">
+      <span id="healthBadge" class="pill green">Healthy</span>
+      <label id="failToggleWrap" class="toggle-label" title="Toggle simulated AI service outage">
+        <input id="failToggle" type="checkbox" />
+        <span>Simulate AI Failure</span>
+      </label>
+      <button id="resetBtn" class="danger">Reset Demo State</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: Webhook Composer & Demo Presets -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Incoming Ad Lead Webhook</h2>
+      </div>
+      <div class="panel-body">
+        <div class="row-2">
+          <label class="field">
+            Conversation ID
+            <input id="convId" value="conv-demo-1" />
+          </label>
+          <label class="field">
+            Lead Name
+            <input id="leadName" value="Alex Rivera" />
+          </label>
+        </div>
+
+        <label class="field">
+          Event ID (for Idempotency)
+          <div style="display:flex; gap:6px;">
+            <input id="eventId" />
+            <button id="newEventBtn" type="button" class="small">New ID</button>
+          </div>
+        </label>
+
+        <label class="field">
+          Lead Message
+          <textarea id="messageInput" placeholder="Type a paid-ad lead message...">Are you open on Saturdays?</textarea>
+        </label>
+
+        <div class="btn-row">
+          <button id="sendBtn" class="primary" style="flex:1;">Send Webhook Event</button>
+          <button id="replayBtn" type="button" title="Resend exact last event_id to verify idempotency" disabled>
+            Replay Last Event
+          </button>
+        </div>
+
+        <div id="lastResult" class="result-box" style="display:none;">
+          <div id="lastResultBadges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          <div id="lastResultNotes" style="margin-top:6px; color:var(--muted);"></div>
+          <pre id="lastResultJson"></pre>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="field-label" style="margin-bottom:8px;">1-Click Assessment Demo Scenarios</div>
+          <div class="preset-grid">
+            <button class="preset-btn" data-preset="faq">
+              <strong>1. Routine FAQ (Auto-Reply)</strong>
+              <span>conv-demo-1 · "Are you open on Saturdays?"</span>
+            </button>
+            <button class="preset-btn" data-preset="booking">
+              <strong>2. Follow-Up Booking (Escalate to Sales)</strong>
+              <span>conv-demo-1 · "Great, can you book me for this Saturday?"</span>
+            </button>
+            <button class="preset-btn" data-preset="paused">
+              <strong>3. Follow-Up After Handoff (Paused)</strong>
+              <span>conv-demo-1 · "Around 2pm would work great."</span>
+            </button>
+            <button class="preset-btn" data-preset="quote">
+              <strong>4. Group Discount (Custom Quote)</strong>
+              <span>conv-demo-2 · "Can you give me a discount for a group of 20?"</span>
+            </button>
+            <button class="preset-btn" data-preset="postcode">
+              <strong>5. Postcode Check (Unresolved Question)</strong>
+              <span>conv-demo-3 · "Does your service cover my postcode 94107?"</span>
+            </button>
+            <button class="preset-btn" data-preset="ai_failure">
+              <strong>6. AI Service Failure (Fail-Safe Handoff)</strong>
+              <span>conv-demo-4 · Forces X-Simulate-AI-Failure: true</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER: Conversations & Transcript -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Conversation &amp; Ownership State</h2>
+        <div id="convHeaderActions" style="display:flex; align-items:center; gap:8px;"></div>
+      </div>
+      <div class="panel-body">
+        <div id="convList" class="conv-list">
+          <div class="empty" style="padding:8px; width:100%;">No conversations yet. Send a message on the left.</div>
+        </div>
+        <div id="chatTranscript" class="chat-box">
+          <div class="empty">Select a conversation to view its transcript and ownership state.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Simulated Messaging Channel Outputs -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Simulated Channel</h2>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="handoffs">Handoffs (<span id="handoffCount">0</span>)</button>
+          <button class="tab-btn" data-tab="replies">Replies (<span id="replyCount">0</span>)</button>
+          <button class="tab-btn" data-tab="faq">FAQ</button>
+        </div>
+      </div>
+      <div id="channelBody" class="panel-body">
+        <div class="empty">No sales handoffs recorded yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      selectedConvId: null,
+      activeTab: "handoffs",
+      lastPayload: null,
+      conversations: [],
+      handoffs: [],
+      replies: [],
+      faq: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function makeEventId() {
+      return "evt-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, options);
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`HTTP ${res.status}: ${text}`);
+      }
+      return res.json();
+    }
+
+    async function loadHealthAndFaq() {
+      const [health, faq] = await Promise.all([api("/health"), api("/api/faq")]);
+      state.faq = faq;
+      $("metaLine").textContent = `${health.business} · Model: ${health.model} · v${health.version} · ${health.faq_entries} approved FAQ entries`;
+      $("failToggle").checked = Boolean(health.simulate_ai_failure);
+      $("failToggleWrap").classList.toggle("active", Boolean(health.simulate_ai_failure));
+    }
+
+    async function refreshAll() {
+      const [conversations, handoffs, replies] = await Promise.all([
+        api("/api/conversations"),
+        api("/api/channel/handoffs"),
+        api("/api/channel/replies"),
+      ]);
+      state.conversations = conversations;
+      state.handoffs = handoffs;
+      state.replies = replies;
+
+      $("handoffCount").textContent = handoffs.length;
+      $("replyCount").textContent = replies.length;
+
+      if (!state.selectedConvId && conversations.length > 0) {
+        state.selectedConvId = conversations[0].conversation_id;
+      }
+
+      renderConversations();
+      renderChannelTab();
+      if (state.selectedConvId) {
+        await loadConversationDetail(state.selectedConvId);
+      } else {
+        $("convHeaderActions").innerHTML = "";
+        $("chatTranscript").innerHTML = '<div class="empty">Send a message to start a conversation.</div>';
+      }
+    }
+
+    function renderConversations() {
+      const container = $("convList");
+      if (state.conversations.length === 0) {
+        container.innerHTML = '<div class="empty" style="padding:8px; width:100%;">No conversations yet. Send a message on the left.</div>';
+        return;
+      }
+      container.innerHTML = state.conversations.map((c) => {
+        const ownerClass = c.owner === "sales_owned" ? "amber" : "green";
+        const ownerLabel = c.owner === "sales_owned" ? "SALES OWNED" : "AUTOMATED";
+        const sel = c.conversation_id === state.selectedConvId ? "selected" : "";
+        return `
+          <div class="conv-chip ${sel}" data-conv="${escapeHtml(c.conversation_id)}">
+            <span><strong>${escapeHtml(c.conversation_id)}</strong> (${escapeHtml(c.lead_name)})</span>
+            <span class="pill ${ownerClass}">${ownerLabel}</span>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".conv-chip").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.selectedConvId = el.dataset.conv;
+          $("convId").value = state.selectedConvId;
+          renderConversations();
+          loadConversationDetail(state.selectedConvId);
+        });
+      });
+    }
+
+    async function loadConversationDetail(convId) {
+      try {
+        const detail = await api(`/api/conversations/${encodeURIComponent(convId)}`);
+        const c = detail.conversation;
+        const ownerClass = c.owner === "sales_owned" ? "amber" : "green";
+        const ownerLabel = c.owner === "sales_owned" ? "SALES OWNED (Bot Paused)" : "AUTOMATED";
+
+        $("convHeaderActions").innerHTML = `
+          <span class="pill ${ownerClass}">${ownerLabel}</span>
+          ${c.owner === "sales_owned" ? `<button id="reopenBtn" class="small">Reopen to Bot</button>` : ""}
+        `;
+
+        const reopenBtn = $("reopenBtn");
+        if (reopenBtn) {
+          reopenBtn.addEventListener("click", async () => {
+            await api(`/api/conversations/${encodeURIComponent(convId)}/reopen`, { method: "POST" });
+            await refreshAll();
+          });
+        }
+
+        const replyByEvent = {};
+        detail.outgoing_replies.forEach((r) => { replyByEvent[r.event_id] = r; });
+
+        if (detail.messages.length === 0) {
+          $("chatTranscript").innerHTML = '<div class="empty">No messages in this conversation.</div>';
+          return;
+        }
+
+        $("chatTranscript").innerHTML = detail.messages.map((m) => {
+          const reply = m.sender === "bot" && m.event_id ? replyByEvent[m.event_id] : null;
+          const citations = reply && reply.cited_faq_ids.length
+            ? reply.cited_faq_ids.map((id) => `<span class="pill green">${escapeHtml(id)}</span>`).join(" ")
+            : "";
+          const badge = reply && reply.reply_type === "handoff_acknowledgment"
+            ? '<span class="pill amber">Handoff Ack</span>'
+            : "";
+          return `
+            <div class="msg ${escapeHtml(m.sender)}">
+              <div class="msg-meta">
+                <strong>${m.sender === "lead" ? escapeHtml(c.lead_name) : "CityRide Assistant"}</strong>
+                ${m.event_id ? `<code>${escapeHtml(m.event_id)}</code>` : ""}
+                ${citations}
+                ${badge}
+              </div>
+              <div>${escapeHtml(m.body)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        $("chatTranscript").innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderChannelTab() {
+      const body = $("channelBody");
+      if (state.activeTab === "handoffs") {
+        if (state.handoffs.length === 0) {
+          body.innerHTML = '<div class="empty">No sales handoffs recorded yet.</div>';
+          return;
+        }
+        body.innerHTML = state.handoffs.map((h) => `
+          <div class="card">
+            <div class="card-top">
+              <strong>Handoff #${h.id} · ${escapeHtml(h.conversation_id)}</strong>
+              <span class="pill ${h.status === "open" ? "amber" : "green"}">${escapeHtml(h.status.toUpperCase())}</span>
+            </div>
+            <div class="field-label">Reason</div>
+            <div>${escapeHtml(h.reason)}</div>
+            <div class="field-label">Summary</div>
+            <div>${escapeHtml(h.summary)}</div>
+            <div class="field-label">Suggested Next Action</div>
+            <div style="color:#7dd3fc;">${escapeHtml(h.suggested_next_action)}</div>
+            <details style="margin-top:4px;">
+              <summary style="cursor:pointer; color:var(--muted); font-size:0.76rem;">
+                Conversation History (${h.conversation_history.length} messages)
+              </summary>
+              <ul class="history-list">
+                ${h.conversation_history.map((m) => `<li><strong>${escapeHtml(m.sender.toUpperCase())}:</strong> ${escapeHtml(m.body)}</li>`).join("")}
+              </ul>
+            </details>
+          </div>
+        `).join("");
+      } else if (state.activeTab === "replies") {
+        if (state.replies.length === 0) {
+          body.innerHTML = '<div class="empty">No outgoing replies recorded yet.</div>';
+          return;
+        }
+        body.innerHTML = state.replies.map((r) => `
+          <div class="card">
+            <div class="card-top">
+              <strong>Reply #${r.id} · ${escapeHtml(r.conversation_id)}</strong>
+              <span class="pill ${r.reply_type === "faq_auto_reply" ? "green" : "amber"}">${escapeHtml(r.reply_type)}</span>
+            </div>
+            <div>${escapeHtml(r.body)}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center;">
+              <code>${escapeHtml(r.event_id)}</code>
+              ${r.cited_faq_ids.map((id) => `<span class="pill green">${escapeHtml(id)}</span>`).join("")}
+            </div>
+          </div>
+        `).join("");
+      } else if (state.activeTab === "faq" && state.faq) {
+        body.innerHTML = state.faq.entries.map((entry) => `
+          <div class="card">
+            <div class="card-top">
+              <strong>${escapeHtml(entry.topic)}</strong>
+              <code>${escapeHtml(entry.id)}</code>
+            </div>
+            <div style="color:var(--muted); font-size:0.76rem;">${escapeHtml(entry.question)}</div>
+            <div>${escapeHtml(entry.answer)}</div>
+          </div>
+        `).join("") + `
+          <div class="card">
+            <strong>Always Escalate to Sales</strong>
+            <ul class="history-list">
+              ${state.faq.not_covered_escalate_to_sales.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }
+    }
+
+    function showLastResult(res) {
+      $("lastResult").style.display = "block";
+      const outcomeColor = res.outcome === "auto_replied"
+        ? "green"
+        : res.outcome === "handed_off_to_sales"
+          ? "amber"
+          : "purple";
+      const badges = [
+        `<span class="pill ${outcomeColor}">${escapeHtml(res.outcome)}</span>`,
+        `<span class="pill">${escapeHtml(res.conversation_owner)}</span>`,
+      ];
+      if (res.duplicate) {
+        badges.push('<span class="pill red">DUPLICATE REPLAY</span>');
+      }
+      if (res.intent) {
+        badges.push(`<span class="pill">${escapeHtml(res.intent)}</span>`);
+      }
+      if (res.confidence !== null && res.confidence !== undefined) {
+        badges.push(`<span class="pill">conf ${(res.confidence * 100).toFixed(0)}%</span>`);
+      }
+      $("lastResultBadges").innerHTML = badges.join("");
+      $("lastResultNotes").textContent = res.notes || "";
+      $("lastResultJson").textContent = JSON.stringify(res, null, 2);
+    }
+
+    async function sendWebhook(payload, extraHeaders = {}) {
+      $("sendBtn").disabled = true;
+      $("sendBtn").textContent = "Processing...";
+      try {
+        const res = await api("/webhook/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...extraHeaders },
+          body: JSON.stringify(payload),
+        });
+        state.lastPayload = payload;
+        state.selectedConvId = payload.conversation_id;
+        $("replayBtn").disabled = false;
+        showLastResult(res);
+        await refreshAll();
+        $("eventId").value = makeEventId();
+      } catch (err) {
+        alert("Request failed: " + err.message);
+      } finally {
+        $("sendBtn").disabled = false;
+        $("sendBtn").textContent = "Send Webhook Event";
+      }
+    }
+
+    const PRESETS = {
+      faq: {
+        conversation_id: "conv-demo-1",
+        lead_name: "Alex Rivera",
+        message: "Are you open on Saturdays?",
+      },
+      booking: {
+        conversation_id: "conv-demo-1",
+        lead_name: "Alex Rivera",
+        message: "Great, can you book me for this Saturday?",
+      },
+      paused: {
+        conversation_id: "conv-demo-1",
+        lead_name: "Alex Rivera",
+        message: "Around 2pm would work great.",
+      },
+      quote: {
+        conversation_id: "conv-demo-2",
+        lead_name: "Sam Patel",
+        message: "Can you give me a discount for a group of 20?",
+      },
+      postcode: {
+        conversation_id: "conv-demo-3",
+        lead_name: "Taylor Chen",
+        message: "Does your service cover my postcode 94107?",
+      },
+      ai_failure: {
+        conversation_id: "conv-demo-4",
+        lead_name: "Jordan Lee",
+        message: "What are your rental prices?",
+        forceFailure: true,
+      },
+    };
+
+    $("newEventBtn").addEventListener("click", () => {
+      $("eventId").value = makeEventId();
+    });
+
+    $("sendBtn").addEventListener("click", () => {
+      const payload = {
+        event_id: $("eventId").value.trim() || makeEventId(),
+        conversation_id: $("convId").value.trim() || "conv-demo-1",
+        lead_name: $("leadName").value.trim() || "Ad Lead",
+        message: $("messageInput").value.trim(),
+      };
+      if (!payload.message) return;
+      sendWebhook(payload);
+    });
+
+    $("replayBtn").addEventListener("click", () => {
+      if (!state.lastPayload) return;
+      sendWebhook(state.lastPayload);
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        const evtId = makeEventId();
+        $("convId").value = p.conversation_id;
+        $("leadName").value = p.lead_name;
+        $("eventId").value = evtId;
+        $("messageInput").value = p.message;
+        const headers = p.forceFailure ? { "X-Simulate-AI-Failure": "true" } : {};
+        sendWebhook(
+          {
+            event_id: evtId,
+            conversation_id: p.conversation_id,
+            lead_name: p.lead_name,
+            message: p.message,
+          },
+          headers
+        );
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.dataset.tab;
+        renderChannelTab();
+      });
+    });
+
+    $("failToggle").addEventListener("change", async (e) => {
+      const enabled = e.target.checked;
+      await api("/api/admin/simulate-failure", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      $("failToggleWrap").classList.toggle("active", enabled);
+    });
+
+    $("resetBtn").addEventListener("click", async () => {
+      await api("/api/admin/reset", { method: "POST" });
+      state.selectedConvId = null;
+      state.lastPayload = null;
+      $("replayBtn").disabled = true;
+      $("lastResult").style.display = "none";
+      $("failToggle").checked = false;
+      $("failToggleWrap").classList.remove("active");
+      await refreshAll();
+    });
+
+    // Init
+    $("eventId").value = makeEventId();
+    loadHealthAndFaq().then(refreshAll);
+  </script>
+</body>
+</html>

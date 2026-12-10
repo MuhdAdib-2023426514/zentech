@@ -1,0 +1,48 @@
+name: PR Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, Format, Security & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no .env secret file is committed
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env must never be committed to git!"
+            exit 1
+          fi
+          echo "Secret hygiene check passed: .env is not tracked."
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies from lockfile
+        run: uv sync --frozen --dev --python 3.12
+
+      - name: Lint with ruff
+        run: uv run --python 3.12 ruff check .
+
+      - name: Format check with ruff
+        run: uv run --python 3.12 ruff format --check .
+
+      - name: Run deterministic unit & integration tests (mocked AI)
+        run: uv run --python 3.12 pytest -v
+
+      - name: Verify scenario runner (mock mode)
+        run: uv run --python 3.12 python scripts/run_scenarios.py --mock --output /tmp/sample_outputs.md

@@ -1,0 +1,93 @@
+name: Rollback Test Environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: "Known-good commit SHA or git tag to roll back to"
+        required: true
+        type: string
+      reason:
+        description: "Reason for initiating rollback"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-test-env
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Roll Back & Verify Previous Release
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - name: Checkout target known-good revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref }}
+
+      - name: Validate required secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${GEMINI_API_KEY}" ]; then
+            echo "::error::GEMINI_API_KEY secret is not configured."
+            exit 1
+          fi
+
+      - name: Install uv and verify unit tests on target ref
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Verify unit tests on target revision
+        run: |
+          uv python install 3.12
+          uv sync --frozen --dev --python 3.12
+          uv run --python 3.12 pytest -v
+
+      - name: Build and deploy rollback container
+        id: rollback_build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          VERSION="rollback-${SHORT_SHA}"
+          IMAGE="lead-router:${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+
+          docker build --build-arg APP_VERSION="${VERSION}" -t "${IMAGE}" .
+          docker rm -f lead-router-test >/dev/null 2>&1 || true
+          docker run -d \
+            --name lead-router-test \
+            -p 127.0.0.1:8000:8000 \
+            -e GEMINI_API_KEY \
+            -e APP_VERSION="${VERSION}" \
+            "${IMAGE}"
+
+      - name: Run post-rollback smoke test
+        run: |
+          uv run --python 3.12 python scripts/smoke_test.py \
+            --base-url http://127.0.0.1:8000 \
+            --expected-version "${{ steps.rollback_build.outputs.version }}" \
+            --wait-seconds 30
+
+      - name: Write rollback summary
+        run: |
+          {
+            echo "## Rollback Completed — Test Environment"
+            echo ""
+            echo "- **Target Ref:** \`${{ inputs.target_ref }}\`"
+            echo "- **Deployed Version:** \`${{ steps.rollback_build.outputs.version }}\`"
+            echo "- **Reason:** ${{ inputs.reason }}"
+            echo "- **Post-Rollback Smoke Test:** Passed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tear down ephemeral test container
+        if: always()
+        run: docker rm -f lead-router-test || true

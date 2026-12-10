@@ -1,0 +1,15 @@
+# Never copy local secrets or local runtime state into container images
+.env
+.env.*
+!.env.example
+.git/
+.github/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+data/*.db
+*.db
+*.db-shm
+*.db-wal
